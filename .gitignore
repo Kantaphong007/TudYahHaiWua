@@ -1,0 +1,9 @@
+node_modules/
+gift-log.txt
+*.log
+.claude/
+.DS_Store
+.env
+.env.*
+*.blend1
+__pycache__/

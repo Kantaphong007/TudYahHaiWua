@@ -1,0 +1,9 @@
+{
+  "name": "grass-cow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "เกมไลฟ์ TikTok แนวนอน: ตัดหญ้าให้วัว (FPS)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "tiktok-live-connector": "^2.5.0", "ws": "^8.18.0" }
+}

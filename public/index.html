@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตัดหญ้าให้วัว</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🐄</text></svg>">
+<style>
+@font-face { font-family: Mitr; font-weight: 500; src: url(lib/mitr-thai-500-normal.woff2); unicode-range: U+0E00-0E7F, U+200B-200D, U+25CC; }
+@font-face { font-family: Mitr; font-weight: 700; src: url(lib/mitr-thai-700-normal.woff2); unicode-range: U+0E00-0E7F, U+200B-200D, U+25CC; }
+@font-face { font-family: Mitr; font-weight: 500; src: url(lib/mitr-latin-500-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: Mitr; font-weight: 700; src: url(lib/mitr-latin-700-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+:root { --help: #A6F25C; --block: #FF7A66; --ink: #16240D; }
+html { font-size: min(calc(100vw / 192), calc(100vh / 108)); }
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; background: #8cc9ee; font-family: Mitr, 'Thonburi', sans-serif; font-weight: 700; color: #fff; user-select: none; -webkit-user-select: none; }
+canvas#c { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+.st { -webkit-text-stroke: .8rem var(--ink); paint-order: stroke fill; stroke-linejoin: round; }
+
+/* ตัวเลข + หลอดหญ้า */
+#top { position: absolute; left: 50%; top: 1rem; transform: translateX(-50%); width: 84rem; text-align: center; }
+#row { display: flex; align-items: baseline; justify-content: center; gap: 1.8rem; line-height: 1.1; white-space: nowrap; }
+#row .lb { font-size: 4.6rem; }
+#num { font-size: 12.5rem; font-variant-numeric: tabular-nums; -webkit-text-stroke-width: 1.3rem; transition: color .25s; }
+#num.up { color: var(--block); } #num.down { color: var(--help); }
+#bar { position: relative; height: 4.2rem; background: rgba(22,36,13,.72); border: .5rem solid #fff; border-radius: 1rem; overflow: hidden; }
+#fill { position: absolute; inset: 0; transform-origin: left; will-change: transform; background: #6CC433; } #fill.over { background: #E8503A; }
+#pct { position: absolute; inset: 0; font-size: 2.6rem; line-height: 3.1rem; -webkit-text-stroke-width: .6rem; }
+#info { position: absolute; left: 2.4rem; top: 1.4rem; font-size: 4.3rem; line-height: 1.12; } #rd { color: #FFD23E; } #info small { font-size: 3.5rem; display: block; }
+#stat { position: absolute; right: 2.4rem; top: 2rem; text-align: right; font-size: 2.6rem; line-height: 1.3; }
+#stat i { display: inline-block; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: #bbb; margin-right: .8rem; } #stat i.on { background: #4be36a; }
+
+/* ของขวัญ: วางบนภาพตรงๆ ไม่มีกรอบ */
+.col { position: absolute; top: 17rem; width: 41rem; display: flex; flex-direction: column; gap: .5rem; } #colH { left: 2.4rem; transform: scale(.87); transform-origin: 0 0; } #colB { right: 0; width: 46.6rem; transform: scale(.87); transform-origin: 100% 0; }   /* ขนาดโซนของขวัญ: ปรับที่ scale ทั้งสองฝั่ง */
+.col h3 { margin: 0; font-size: 4.4rem; line-height: 1.15; } #colH h3 { color: var(--help); } #colB h3 { color: var(--block); }
+.gr { display: flex; align-items: center; gap: 1rem; height: 9.3rem; }
+.gr .g, .gr .r { width: 9.2rem; height: 9.2rem; flex: none; display: grid; place-items: center; font-size: 6.6rem; }
+.gr canvas { width: 118%; height: 118%; margin: -9%; }
+#row, #colH, #colB, #boards, #mapBox, #chips, #combo, #info { will-change: transform; }   /* แยกชั้นภาพ: ส่วนที่เปลี่ยนไม่ดึงส่วนอื่นมาวาดใหม่ */
+.gr .eq { flex: none; width: 2.8rem; text-align: center; font-size: 5.4rem; line-height: 1; }
+.gr .t { font-size: 3.2rem; line-height: 1.12; white-space: nowrap; } .gr .t b { display: block; font-size: 4.3rem; } #colH .t b { color: var(--help); } #colB .t b { color: var(--block); }
+#boards { position: absolute; left: 2.4rem; bottom: 1.6rem; width: 44rem; font-size: 2.8rem; line-height: 1.28; }
+#boards div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: .6rem; } #boards .h { color: var(--help); } #boards .b { color: var(--block); }
+#mapBox { position: absolute; right: 2.4rem; bottom: 2.4rem; width: 28rem; height: 21rem; border: .5rem solid #fff; border-radius: 1rem; overflow: hidden; background: #7bb04a; } #map { width: 100%; height: 100%; display: block; }
+#chat { position: absolute; left: 50%; bottom: 1.6rem; transform: translateX(-50%); font-size: 3.4rem; white-space: nowrap; } #chat b.h { color: var(--help); } #chat b.b { color: var(--block); }
+#big { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-size: 11rem; text-align: center; white-space: nowrap; line-height: 1.15; opacity: 0; -webkit-text-stroke-width: 1.3rem; } #big.on { animation: bigin 2.6s both; } #big small { display: block; font-size: 5.4rem; color: #fff; }
+@keyframes bigin { 0%, 100% { opacity: 0; } 10%, 80% { opacity: 1; } }
+#combo { position: absolute; left: 50%; bottom: 7rem; transform: translateX(-50%); font-size: 5.4rem; opacity: 0; transition: opacity .25s; white-space: nowrap; line-height: 1.1; } #combo.on { opacity: 1; }
+#chips { position: absolute; left: 50%; bottom: 14rem; transform: translateX(-50%); display: flex; gap: 3.4rem; } .chip { font-size: 3.8rem; white-space: nowrap; color: var(--help); } .chip.b { color: var(--block); }
+#stall { position: absolute; left: 50%; top: 70%; transform: translate(-50%,-50%); width: 64rem; text-align: center; display: none; } #stall.on { display: block; }
+#stall .a { font-size: 7.4rem; line-height: 1.15; color: var(--block); } #stall .k { font-size: 4.6rem; } #stall .pb { height: 3.6rem; margin-top: 1rem; border: .5rem solid #fff; border-radius: 1rem; background: rgba(22,36,13,.72); overflow: hidden; } #stall .pb i { display: block; height: 100%; width: 0; background: #FFC93C; }
+#vig { position: absolute; inset: 0; background: rgba(200,20,0,.38); opacity: 0; } #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+
+/* หน้าเริ่ม + จบด่าน */
+#start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 8rem; gap: 2.6rem; pointer-events: auto; cursor: pointer; background: rgba(16,30,8,.28); }
+#start h1 { margin: 0; font-size: 19rem; line-height: 1.15; -webkit-text-stroke-width: 1.8rem; } #start .go { font-size: 6.4rem; } #start .keys { font-size: 3.2rem; }
+#win { position: absolute; left: 50%; top: 2.4rem; transform: translateX(-50%); width: 130rem; text-align: center; display: none; } #win.on { display: block; }
+#win h2 { margin: 0; font-size: 12rem; line-height: 1.15; -webkit-text-stroke-width: 1.4rem; } #win .s { font-size: 4.8rem; line-height: 1.3; }
+#win .w2 { display: flex; gap: 3rem; margin-top: 1rem; } #win .w2 > div { flex: 1; min-width: 0; font-size: 4.2rem; line-height: 1.3; } #win .w2 b { color: var(--help); display: block; } #win .w2 > div + div b { color: var(--block); } #win .w2 p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #win .n { font-size: 3.8rem; margin-top: .6rem; }
+#resume { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); font-size: 4rem; display: none; }
+#panel { position: absolute; right: 46rem; bottom: 2rem; width: 44rem; padding: 1.6rem; background: rgba(15,25,10,.9); pointer-events: auto; display: none; font-size: 2.2rem; } #panel.on { display: block; }
+#panel button { font: inherit; font-size: 2rem; margin: .3rem; padding: .5rem 1.2rem; border: 0; border-radius: .6rem; color: #fff; background: #3c7d22; cursor: pointer; } #panel button.b { background: #b5321f; } #panel button.o { background: #555; }
+
+/* กิจกรรมจาก south.js: หน้าตาเดียวกัน ไม่มีพื้นหลัง */
+#ui #mis { right: 2.4rem; bottom: 25rem; width: 42rem; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: right; } #ui #mis .h { display: none; } #ui #mis .t, #ui #mis .p { font-size: 3.4rem; color: #fff; } #ui #mis .p { justify-content: flex-end; gap: 2rem; } #ui #mis .bar { display: none; } #ui #mis.ok .t { color: var(--help); } #ui #mis.no .t { color: var(--block); }
+#ui #say { display: none; }
+
+/* จอ 4:3 (หรือแคบกว่า): ฐานขนาดใหญ่ขึ้น ตัวหนังสือโตขึ้นราว 20% */
+@media (max-aspect-ratio: 3/2) {
+  html { font-size: min(calc(100vw / 160), calc(100vh / 118)); }
+  #top { width: 76rem; } #num { font-size: 11.5rem; }
+  #chips { flex-wrap: wrap; justify-content: center; gap: 0 3rem; width: 78rem; } #boards { width: 38rem; bottom: 7.4rem; }
+  #start h1 { font-size: 17.5rem; } #start .keys { font-size: 3.4rem; width: 130rem; text-align: center; line-height: 1.5; } #win { width: 140rem; }
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="vig"></div>
+  <div id="hud">
+    <div id="info" class="st"><span id="rd"><span style="color:#fff">ตัดไม่หมด</span><br>ไม่ลงไลฟ์</span><small id="tm">00:00</small></div>
+    <div id="top">
+      <div id="row" class="st"><span class="lb">หญ้าเหลือ</span><span id="num">0</span><span class="lb">ต้น</span></div>
+      <div id="bar"><div id="fill"></div><div id="pct" class="st"></div></div></div>
+    <div id="stat" class="st"><i id="dot"></i><span id="stx">กำลังต่อ</span></div>
+    <div class="col" id="colH"></div><div class="col" id="colB"></div>
+    <div id="boards" class="st"></div>
+    <div id="mapBox"><canvas id="map"></canvas></div>
+    <div id="chat" class="st">พิมพ์ <b class="h">ตัด = -20</b> &nbsp; พิมพ์ <b class="b">โต = +20</b></div>
+    <div id="chips"></div><div id="combo" class="st"></div>
+  </div>
+  <div id="stall" class="st"><div class="a">เครื่องดับ!</div><div class="k">กด SPACE รัวๆ ดึงสตาร์ท</div><div class="pb"><i></i></div></div>
+  <div id="big" class="st"></div>
+  <div id="win"></div>
+  <div id="resume" class="st">คลิกเพื่อบังคับต่อ</div>
+  <div id="flash"></div>
+  <div id="start" class="st"><h1>ตัดหญ้าให้วัว</h1><div class="go" id="go">กำลังโหลด</div><div class="keys">เดิน WASD &nbsp; หันด้วยเมาส์ &nbsp; วิ่ง Shift &nbsp; พุ่งหลบ Space &nbsp; บอทเล่นแทน P &nbsp; ปิดเพลง N &nbsp; ปิดเสียง M &nbsp; แผงทดสอบ T &nbsp; เต็มจอ F</div></div>
+  <div id="panel"></div>
+</div>
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
